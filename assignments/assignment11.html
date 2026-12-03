@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>COP4813 Assignment 11: Dynamic Objects</title>
+        <link rel="stylesheet" href="../style.css">
+        <style>
+            .shop-wrapper {
+                background-color: var(--theme-white);
+                padding: 2rem;
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                max-width: 1100px;
+                margin: 1rem auto;
+            }
+
+            /* Header & Gold Purse */
+            .shop-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 1rem;
+                border-bottom: 3px solid var(--theme-cream);
+                padding-bottom: 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .shop-header h1 {
+                font-family: 'VT323', monospace;
+                font-size: 2.5rem;
+                margin: 0;
+                color: var(--theme-black);
+                letter-spacing: 1px;
+            }
+
+            .gold-purse {
+                background-color: var(--theme-black);
+                color: var(--theme-gold);
+                font-family: 'VT323', monospace;
+                font-size: 1.7rem;
+                padding: 0.4rem 1.2rem;
+                border-radius: 6px;
+                border: 2px solid var(--theme-orange);
+            }
+
+            /* Dynamic Filter Bar */
+            .filter-bar {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.6rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .filter-btn {
+                background-color: var(--theme-cream);
+                color: var(--theme-black);
+                border: 2px solid var(--theme-black);
+                padding: 0.5rem 1rem;
+                border-radius: 4px;
+                font-family: 'VT323', monospace;
+                font-size: 1.3rem;
+                cursor: pointer;
+                transition: all 0.15s ease;
+            }
+
+            .filter-btn:hover {
+                background-color: var(--theme-orange);
+                color: var(--theme-white);
+                border-color: var(--theme-orange);
+            }
+
+            .filter-btn.active {
+                background-color: var(--theme-black);
+                color: var(--theme-white);
+                border-color: var(--theme-orange);
+            }
+
+            /* Main Two-Column Layout */
+            .shop-layout {
+                display: grid;
+                grid-template-columns: 2fr 1fr;
+                gap: 1.5rem;
+                align-items: start;
+            }
+
+            /* Shop Catalog Grid */
+            .catalog-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                gap: 1rem;
+            }
+
+            .item-card {
+                background-color: var(--theme-cream);
+                border: 2px solid var(--theme-black);
+                border-radius: 6px;
+                padding: 1rem;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 0.6rem;
+                transition: transform 0.15s ease;
+            }
+
+            .item-card:hover {
+                transform: translateY(-2px);
+            }
+
+            .item-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .item-icon {
+                font-size: 1.8rem;
+                line-height: 1;
+            }
+
+            .item-category {
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                font-weight: bold;
+                background-color: var(--theme-black);
+                color: var(--theme-cream);
+                padding: 0.15rem 0.45rem;
+                border-radius: 3px;
+            }
+
+            .item-name {
+                font-family: 'VT323', monospace;
+                font-size: 1.5rem;
+                margin: 0;
+                color: var(--theme-black);
+            }
+
+            .item-stat {
+                font-size: 0.85rem;
+                font-weight: bold;
+                color: var(--theme-darker-orange);
+                margin: 0;
+            }
+
+            .item-desc {
+                font-size: 0.85rem;
+                margin: 0;
+                color: #4a4440;
+                flex-grow: 1;
+            }
+
+            .item-footer {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 0.5rem;
+                padding-top: 0.5rem;
+                border-top: 1px dashed rgba(42, 37, 34, 0.3);
+            }
+
+            .item-price {
+                font-family: 'VT323', monospace;
+                font-size: 1.4rem;
+                font-weight: bold;
+                color: var(--theme-black);
+            }
+
+            .add-btn {
+                background-color: var(--theme-orange);
+                color: var(--theme-white);
+                border: none;
+                padding: 0.45rem 0.85rem;
+                border-radius: 4px;
+                font-weight: bold;
+                cursor: pointer;
+                transition: background-color 0.15s;
+            }
+
+            .add-btn:hover {
+                background-color: var(--theme-darker-orange);
+            }
+
+            /* Adventurer's Cart Panel */
+            .cart-panel {
+                background-color: var(--theme-black);
+                color: var(--theme-cream);
+                border-left: 5px solid var(--theme-orange);
+                border-radius: 8px;
+                padding: 1.25rem;
+                position: sticky;
+                top: 1rem;
+            }
+
+            .cart-panel h2 {
+                font-family: 'VT323', monospace;
+                font-size: 1.9rem;
+                color: var(--theme-white);
+                margin: 0 0 1rem 0;
+                border-bottom: 1px solid rgba(244, 235, 225, 0.15);
+                padding-bottom: 0.5rem;
+            }
+
+            .cart-items {
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+                min-height: 80px;
+                margin-bottom: 1rem;
+            }
+
+            .empty-cart-msg {
+                color: rgba(244, 235, 225, 0.6);
+                font-style: italic;
+                font-size: 0.9rem;
+                text-align: center;
+                margin: 1.5rem 0;
+            }
+
+            .cart-row {
+                background-color: var(--theme-darker);
+                padding: 0.65rem 0.75rem;
+                border-radius: 4px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            .cart-row-info {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .cart-row-name {
+                font-weight: bold;
+                font-size: 0.95rem;
+                color: var(--theme-white);
+            }
+
+            .cart-row-cost {
+                font-family: 'VT323', monospace;
+                font-size: 1.15rem;
+                color: var(--theme-gold);
+            }
+
+            .cart-controls {
+                display: flex;
+                align-items: center;
+                gap: 0.35rem;
+            }
+
+            .qty-btn, .remove-btn {
+                background-color: var(--theme-black);
+                color: var(--theme-white);
+                border: 1px solid rgba(244, 235, 225, 0.3);
+                border-radius: 3px;
+                width: 28px;
+                height: 28px;
+                cursor: pointer;
+                font-weight: bold;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .qty-btn:hover {
+                border-color: var(--theme-orange);
+                color: var(--theme-orange);
+            }
+
+            .remove-btn:hover {
+                background-color: var(--theme-red);
+                border-color: var(--theme-red);
+            }
+
+            .cart-summary {
+                border-top: 1px solid rgba(244, 235, 225, 0.2);
+                padding-top: 1rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.6rem;
+            }
+
+            .summary-line {
+                display: flex;
+                justify-content: space-between;
+                font-family: 'VT323', monospace;
+                font-size: 1.5rem;
+            }
+
+            .checkout-btn {
+                background-color: var(--theme-orange);
+                color: var(--theme-white);
+                border: none;
+                padding: 0.75rem;
+                border-radius: 4px;
+                font-family: 'VT323', monospace;
+                font-size: 1.5rem;
+                cursor: pointer;
+                width: 100%;
+                margin-top: 0.5rem;
+            }
+
+            .checkout-btn:hover:not(:disabled) {
+                background-color: var(--theme-darker-orange);
+            }
+
+            .checkout-btn:disabled {
+                opacity: 0.4;
+                cursor: not-allowed;
+            }
+
+            .merchant-msg {
+                font-size: 0.9rem;
+                min-height: 1.3rem;
+                text-align: center;
+                margin-top: 0.5rem;
+                font-weight: bold;
+            }
+
+            .msg-success { color: var(--theme-green); }
+            .msg-error { color: #ff6b6b; }
+
+            /* Mobile Responsiveness */
+            @media (max-width: 768px) {
+                .shop-wrapper {
+                    padding: 1rem;
+                }
+
+                .shop-layout {
+                    grid-template-columns: 1fr;
+                }
+
+                .cart-panel {
+                    position: static;
+                }
+
+                .filter-btn, .add-btn {
+                    min-height: 44px;
+                }
+
+                .qty-btn, .remove-btn {
+                    width: 36px;
+                    height: 36px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div id="nav-placeholder"></div>
+        
+        <script src="../menu.js"></script>
+        <script>loadMenu("../");</script>
+        <main>
+            <section class="shop-wrapper">
+                <div class="shop-header">
+                    <h1>The Cat's Paw RPG Shop</h1>
+                    <div class="gold-purse">
+                        gold: <span id="player-gold">500</span>G
+                    </div>
+                </div>
+
+                <!-- filter buttons -->
+                <div class="filter-bar" id="filter-bar" role="group" aria-label="Filter items by category"></div>
+                <div class="shop-layout">
+                    <!-- item cards -->
+                    <div class="catalog-grid" id="catalog-grid"></div>
+
+                    <!-- cart -->
+                    <aside class="cart-panel">
+                        <h2>Adventurer's Pouch</h2>
+                        <div class="cart-items" id="cart-items">
+                            <p class="empty=cart=msg">Your pouch is empty. Buy some items!</p>
+                        </div>
+
+                        <div class="cart-summary">
+                            <div class="summary-line">
+                                <span>Total Cost:</span>
+                                <span style="color: var(--theme-gold);"><span id="cart-total">0</span>G</span>
+                            </div>
+                            <button id="checkout-btn" class="checkout-btn" disabled> Purchase Items</button>
+                            <div id="merchant-msg" class="merchant-msg" aria-live="polite"></div>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+        </main>
+
+        <script>
+            // JSON data store
+            const shopInventoryJSON = `[
+                {
+                    "id": "wpn-01",
+                    "name": "Iron Broadsword",
+                    "category": "Weapons",
+                    "price": 120,
+                    "stat": "+14 ATK",
+                    "icon": "⚔️",
+                    "description": "Reliable steel forged for dungeon delves."
+                },
+                {
+                    "id": "wpn-02",
+                    "name": "Ember Shortbow",
+                    "category": "Weapons",
+                    "price": 185,
+                    "stat": "+18 RNG | Fire",
+                    "icon": "🏹",
+                    "description": "Strings hum with a faint warmth when drawn."
+                },
+                {
+                    "id": "arm-01",
+                    "name": "Leather Jerkin",
+                    "category": "Armor",
+                    "price": 90,
+                    "stat": "+8 DEF | Light",
+                    "icon": "🦺",
+                    "description": "Flexible protection that won't slow your dodge."
+                },
+                {
+                    "id": "arm-02",
+                    "name": "Aegis Buckler",
+                    "category": "Armor",
+                    "price": 150,
+                    "stat": "+15 DEF | Parry",
+                    "icon": "🛡️",
+                    "description": "Reinforced oak rimmed with tempered iron."
+                },
+                {
+                    "id": "pot-01",
+                    "name": "Crimson Vial",
+                    "category": "Potions",
+                    "price": 35,
+                    "stat": "Restores 50 HP",
+                    "icon": "🧪",
+                    "description": "Tastes like burnt cinnamon, mends wounds fast."
+                },
+                {
+                    "id": "pot-02",
+                    "name": "Aether Tonic",
+                    "category": "Potions",
+                    "price": 50,
+                    "stat": "Restores 40 MP",
+                    "icon": "⚗️",
+                    "description": "Sparkling blue draught favored by spellcasters."
+                },
+                {
+                    "id": "rel-01",
+                    "name": "Calico Lucky Charm",
+                    "category": "Relics",
+                    "price": 210,
+                    "stat": "+10% Crit Chance",
+                    "icon": "🐾",
+                    "description": "A carved wooden talisman painted in three colors."
+                },
+                {
+                    "id": "rel-02",
+                    "name": "Scroll of Escape",
+                    "category": "Relics",
+                    "price": 75,
+                    "stat": "Instant Warp",
+                    "icon": "📜",
+                    "description": "Returns the party to the nearest tavern."
+                }
+            ]`;
+
+            // parse JSON
+            const items = JSON.parse(shopInventoryJSON);
+
+            // application state
+            let playerGold = 500;
+            let activeCategory = 'ALL';
+            let cart = []; // array of { id, qty }
+
+            // DOM references
+            const filterBar = document.getElementById('filter-bar');
+            const catalogGrid = document.getElementById('catalog-grid');
+            const cartItemsEl = document.getElementById('cart-items');
+            const cartTotalEl = document.getElementById('cart-total');
+            const playerGoldEl = document.getElementById('player-gold');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const merchantMsg = document.getElementById('merchant-msg');
+
+            // build filter based on unique categories in the JSON
+            function renderFilters() {
+                filterBar.innerHTML = '';
+                const categories = ['ALL', ...new Set(items.map(item => item.category))];
+
+                categories.forEach(category => {
+                    const btn = document.createElement('button');
+                    btn.classList.add('filter-btn');
+                    if (category === activeCategory) btn.classList.add('active');
+                    btn.dataset.category = category;
+                    btn.textContent = category;
+                    filterBar.appendChild(btn);
+                });
+            }
+
+            // build item cards based on active filter
+            function renderCatalog() {
+                catalogGrid.innerHTML = '';
+
+                const filteredItems = activeCategory === 'ALL' ? items : items.filter(item => item.category === activeCategory);
+                
+                filteredItems.forEach(item => {
+                    const card = document.createElement('article');
+                    card.classList.add('item-card');
+
+                    card.innerHTML = `
+                        <div class="item-top">
+                            <span class="item-icon" aria-hidden="true">${item.icon}</span>
+                            <span class="item-category">${item.category}</span>
+                        </div>
+                        <h3 class="item-name">${item.name}</h3>
+                        <p class="item-stat">${item.stat}</p>
+                        <p class="item-desc">${item.description}</p>
+                        <div class="item-footer">
+                            <span class="item-price">${item.price}G</span>
+                            <button class="add-btn" data-id="${item.id}">+ Add</button>
+                        </div>
+                    `;
+
+                    catalogGrid.appendChild(card);
+                });
+            }
+
+            // build cart rows from current cart state
+            function renderCart() {
+                cartItemsEl.innerHTML = '';
+
+                if (cart.length === 0) {
+                    cartItemsEl.innerHTML = '<p class="empty-cart-msg">Your pouch is empty. Buy some items!</p>';
+                    cartTotalEl.textContent = '0';
+                    checkoutBtn.disabled = true;
+                    return;
+                }
+
+                let totalCost = 0;
+
+                cart.forEach(entry => {
+                    const itemData = items.find(i => i.id === entry.id);
+                    const lineCost = itemData.price * entry.qty;
+                    totalCost += lineCost;
+
+                    const row = document.createElement('div');
+                    row.classList.add('cart-row');
+                    row.innerHTML = `
+                        <div class="cart-row-info">
+                            <span class="cart-row-name">${itemData.icon} ${itemData.name}</span>
+                            <span class="cart-row-cost">${entry.qty} × ${itemData.price}G = ${lineCost}G</span>
+                        </div>
+                        <div class="cart-controls">
+                            <button class="qty-btn" data-action="dec" data-id="${itemData.id}" aria-label="Decrease quantity">-</button>
+                            <button class="qty-btn" data-action="inc" data-id="${itemData.id}" aria-label="Increase quantity">+</button>
+                            <button class="remove-btn" data-action="remove" data-id="${itemData.id}" aria-label="Remove item">✕</button>
+                        </div>
+                    `;
+                    cartItemsEl.appendChild(row);
+                });
+
+                cartTotalEl.textContent = totalCost;
+                checkoutBtn.disabled = false;
+            }
+
+            // event listeners
+
+            // listen for clicks on filter buttons
+            filterBar.addEventListener('click', (e) => {
+                const btn = e.target.closest('.filter-btn');
+                if (!btn) return;
+
+                activeCategory = btn.dataset.category;
+                renderFilters();
+                renderCatalog();
+            });
+
+            // listen for clicks on "Add" buttons inside Item Cards
+            catalogGrid.addEventListener('click', (e) => {
+                const btn = e.target.closest('.add-btn');
+                if (!btn) return;
+
+                const itemId = btn.dataset.id;
+                const existing = cart.find(entry => entry.id === itemId);
+
+                if (existing) {
+                    existing.qty++;
+                } else {
+                    cart.push({ id: itemId, qty: 1 });
+                }
+
+                merchantMsg.textContent = '';
+                renderCart();
+            });
+
+            // listen for click on +, -, and X buttons in cart
+            cartItemsEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+
+                const action = btn.dataset.action;
+                const itemId = btn.dataset.id;
+                const index = cart.findIndex(entry => entry.id === itemId);
+                if (index === -1) return;
+
+                if (action === 'inc') {
+                    cart[index].qty++;
+                } else if (action === 'dec') {
+                    cart[index].qty--;
+                    if (cart[index].qty <= 0) cart.splice(index, 1);
+                } else if (action === 'remove') {
+                    cart.splice(index, 1);
+                }
+
+                merchantMsg.textContent = '';
+                renderCart();
+            });
+        
+            // checkout transaction handler
+            checkoutBtn.addEventListener('click', () => {
+                const totalCost = parseInt(cartTotalEl.textContent, 10);
+
+                if (totalCost > playerGold) {
+                    merchantMsg.textContent = "Not enough gold, adventurer!";
+                    merchantMsg.className = "merchant-msg msg-error";
+                    return;
+                }
+
+                playerGold -= totalCost;
+                playerGoldEl.textContent = playerGold;
+                cart = [];
+                renderCart();
+
+                merchantMsg.textContent = `Its dangerous to go alone, take this!.`;
+                merchantMsg.className = "merchant-msg msg-success";
+            });
+
+            // initialize shop UI
+            renderFilters();
+            renderCatalog();
+        </script>
+    </body>
+    <footer>
+            <p>Created by Noah Maynard</p>    
+    </footer>
+</html>

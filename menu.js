@@ -21,6 +21,7 @@ function loadMenu(basePath) {
                     <li><a href="${basePath}assignments/assignment7.html">Assignment 7</a></li>
                     <li><a href="${basePath}assignments/assignment9.html">Assignment 9</a></li>
                     <li><a href="${basePath}assignments/assignment10.html">Assignment 10</a></li>
+                    <li><a href="${basePath}assignments/assignment11.html">Assignment 11</a></li>
                 </ul>
             </li>
             <li class="dropdown-nav">

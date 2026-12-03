@@ -5,6 +5,11 @@
     --theme-black: #2A2522;
     --theme-darker: #1A1614;
     --theme-darker-orange: #CB4900;
+
+    /* assignment11 rpg item shop theme colors */
+    --theme-gold: #E5A93C;
+    --theme-green: #4CAF50;
+    --theme-red: #D9534F
 }
 
 body {
