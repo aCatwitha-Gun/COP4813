@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>COP4813 Assignment 10: Mobile Ready</title>
+        <link rel="stylesheet" href="../style.css">
+        <style>
+            .report-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1rem;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            .report-header h2 {
+                margin: 0;
+                color: var(--theme-black);
+            }
+
+            .fullscreen-link {
+                background-color: var(--theme-orange);
+                color: var(--theme-white);
+                padding: 0.4rem 0.8rem;
+                border-radius: 4px;
+                font-size: 0.9rem;
+            }
+
+            .fullscreen-link:hover {
+                background-color: var(--theme-darker-orange);
+                color: var(--theme-white);
+                text-decoration: none;
+            }
+
+            .lighthouse-frame {
+                width: 100%;
+                height: 80vh;
+                border: 2px solid var(--theme-black);
+                border-radius: 6px;
+                background-color: var(--theme-white);
+                display: block;
+            }
+            .iframe-wrapper {
+                width: 100%;
+                height: 80vh;
+                overflow: hidden;
+                border: 2px solid var(--theme-black);
+                border-radius: 6px;
+            }
+
+            .lighthouse-frame {
+                width: 100%;
+                height: 100%;
+                border: none;
+                display: block;
+            }
+
+            @media (max-width: 768px) {
+                .iframe-wrapper {
+                    height: 65vh;
+                    min-height: 450px;
+                    border-width: 1px;
+                }
+
+                .lighthouse-frame {
+                    /* Expand internal canvas by 125%, then scale down to 80% (125 * 0.8 = 100%).
+                        This is done to properly scale the report content so that it fits cleanly inside of the iframe*/
+                    width: 125%;
+                    height: 125%;
+                    transform: scale(0.8);
+                    transform-origin: 0 0; /* Anchors the zoom to the top-left corner */
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div id="nav-placeholder"></div>
+        
+        <script src="../menu.js"></script>
+        <script>loadMenu("../");</script>
+        <main>
+            <section class="report-wrapper">
+                <div class="report-header">
+                    <h2>Google Lighthouse Audit</h2>
+                    <a href="felinearsenal.com-lighthousereview.html" target="_blank" rel="noopener noreferrer" class="fullscreen-link">
+                        Open Fullscreen Report
+                    </a>
+                </div>
+                
+                <div class="iframe-wrapper">
+                    <iframe 
+                        src="felinearsenal.com-lighthousereview.html" 
+                        title="Google Lighthouse Mobile Performance Report" 
+                        class="lighthouse-frame" loading="lazy">
+                    </iframe>
+                </div>
+            </section>
+        </main>
+    </body>
+    <footer>
+            <p>Created by Noah Maynard</p>    
+    </footer>
+</html>
